@@ -192,6 +192,90 @@ class TestGamesRoutes(unittest.TestCase):
         # Assert
         # Flask should return 404 for routes that don't match the <int:id> pattern
         self.assertEqual(response.status_code, 404)
+    def test_get_games_filter_by_category(self) -> None:
+        """Test filtering games by category ID"""
+        # Get all games first to get a category ID
+        response = self.client.get(self.GAMES_API_PATH)
+        all_games = self._get_response_data(response)
+        category_id = all_games[0]['category']['id']
+        
+        # Act - filter by category
+        response = self.client.get(f'{self.GAMES_API_PATH}?category_id={category_id}')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        self.assertGreater(len(data), 0)
+        
+        # Verify all returned games have the correct category
+        for game in data:
+            self.assertEqual(game['category']['id'], category_id)
+
+    def test_get_games_filter_by_publisher(self) -> None:
+        """Test filtering games by publisher ID"""
+        # Get all games first to get a publisher ID
+        response = self.client.get(self.GAMES_API_PATH)
+        all_games = self._get_response_data(response)
+        publisher_id = all_games[0]['publisher']['id']
+        
+        # Act - filter by publisher
+        response = self.client.get(f'{self.GAMES_API_PATH}?publisher_id={publisher_id}')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        self.assertGreater(len(data), 0)
+        
+        # Verify all returned games have the correct publisher
+        for game in data:
+            self.assertEqual(game['publisher']['id'], publisher_id)
+
+    def test_get_games_filter_by_category_and_publisher(self) -> None:
+        """Test filtering games by both category and publisher ID"""
+        # Get all games first to get category and publisher IDs
+        response = self.client.get(self.GAMES_API_PATH)
+        all_games = self._get_response_data(response)
+        category_id = all_games[0]['category']['id']
+        publisher_id = all_games[0]['publisher']['id']
+        
+        # Act - filter by both category and publisher
+        response = self.client.get(
+            f'{self.GAMES_API_PATH}?category_id={category_id}&publisher_id={publisher_id}'
+        )
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        
+        # Verify all returned games have both correct category and publisher
+        for game in data:
+            self.assertEqual(game['category']['id'], category_id)
+            self.assertEqual(game['publisher']['id'], publisher_id)
+
+    def test_get_games_filter_by_nonexistent_category(self) -> None:
+        """Test filtering games by non-existent category returns empty list"""
+        # Act - filter by non-existent category
+        response = self.client.get(f'{self.GAMES_API_PATH}?category_id=999')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        self.assertEqual(len(data), 0)
+
+    def test_get_games_filter_by_nonexistent_publisher(self) -> None:
+        """Test filtering games by non-existent publisher returns empty list"""
+        # Act - filter by non-existent publisher
+        response = self.client.get(f'{self.GAMES_API_PATH}?publisher_id=999')
+        data = self._get_response_data(response)
+        
+        # Assert
+        self.assertEqual(response.status_code, 200)
+        self.assertIsInstance(data, list)
+        self.assertEqual(len(data), 0)
 
 if __name__ == '__main__':
     unittest.main()
